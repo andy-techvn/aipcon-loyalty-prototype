@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Prototype sub-site Airport Club</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+<script src="dc.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f6f3ee}
+a{color:#2b4290}a:hover{color:#1d2f63}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #f6f3ee; color: #1d2433; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 15px; line-height: 1.6;">
+
+<header style="background: #1d2f63; color: #ffffff; position: relative;">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px;">
+    <button onClick="{{goHome}}" style="border: 0; background: transparent; color: #ffffff; cursor: pointer; padding: 0; text-align: left; display: flex; flex-direction: column; line-height: 1.1;">
+      <span style="font-size: 22px; font-weight: 700; letter-spacing: 0.04em;">AIRPORT CLUB</span>
+      <span style="font-size: 11px; letter-spacing: 0.16em; color: #e3c88f;">BY AIRPORTCONNECTS</span>
+    </button>
+    <nav aria-label="Menu chính" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 420px;">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+        <button onClick="{{g.toggle}}" aria-expanded="{{g.expanded}}" style="{{g.navStyle}}">{{g.label}}
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="margin-left: 6px;"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>
+        </button>
+      </sc-for>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div role="group" aria-label="Ngôn ngữ" style="display: inline-flex; border: 1px solid rgba(255,255,255,0.4); border-radius: 999px; padding: 2px;">
+        <button onClick="{{setVi}}" style="{{viStyle}}">VI</button>
+        <button onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+      </div>
+      <a href="#" style="color: #ffffff; text-decoration: none; padding: 10px 12px; font-weight: 500;">Đăng nhập</a>
+      <button onClick="{{goRegister}}" style="border: 0; background: #b08a3e; color: #ffffff; border-radius: 999px; padding: 11px 20px; font-weight: 600; cursor: pointer; min-height: 44px;">Đăng ký ngay</button>
+    </div>
+  </div>
+
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; left: 0; right: 0; top: 100%; z-index: 10; background: #ffffff; color: #1d2433; box-shadow: 0 16px 32px rgba(20, 30, 60, 0.18); border-top: 3px solid #b08a3e;">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px;">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <button onClick="{{g.goLanding}}" style="border: 0; background: transparent; text-align: left; padding: 6px 0; cursor: pointer; font-size: 15px; font-weight: 700; color: #1d2f63; border-bottom: 1px solid #e7e1d6;">{{g.label}}</button>
+            <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+              <button onClick="{{it.go}}" style="{{it.menuStyle}}">{{it.t}}</button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+</header>
+
+<sc-if value="{{isEn}}" hint-placeholder-val="{{false}}">
+  <div style="background: #fdf1dc; color: #6b4a00; text-align: center; padding: 8px 16px; font-size: 13.5px;">English version: Phòng Loyalty cung cấp nội dung tiếng Anh; giao diện giữ nguyên bố cục.</div>
+</sc-if>
+
+<main>
+
+<!-- ============ TRANG CHỦ: GIỚI THIỆU CHUNG ============ -->
+<sc-if value="{{is.home}}" hint-placeholder-val="{{true}}">
+  <section style="background: #1d2f63; color: #ffffff;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center;">
+      <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px;">
+        <span style="color: #e3c88f; font-size: 13px; letter-spacing: 0.14em; font-weight: 600;">CHƯƠNG TRÌNH HỘI VIÊN</span>
+        <h1 style="margin: 0; font-size: 44px; line-height: 1.15; font-weight: 700;">Airport Club là gì?</h1>
+        <p style="margin: 0; font-size: 17px; color: #dfe4f2; max-width: 52ch;">Chương trình hội viên của AirportConnects. Mỗi lần mua phòng chờ, Fast Track, dịch vụ sân bay, bạn tích điểm để đổi quà và lên hạng thẻ với nhiều quyền lợi hơn.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+          <button onClick="{{goRegister}}" style="border: 0; background: #b08a3e; color: #ffffff; border-radius: 999px; padding: 13px 26px; font-weight: 600; font-size: 15px; cursor: pointer;">Đăng ký ngay</button>
+          <button onClick="{{goBenefits}}" style="border: 1px solid rgba(255,255,255,0.55); background: transparent; color: #ffffff; border-radius: 999px; padding: 13px 26px; font-weight: 500; font-size: 15px; cursor: pointer;">Xem quyền lợi hạng thẻ</button>
+        </div>
+      </div>
+      <div style="flex: 1 1 380px; height: 300px; border-radius: 16px; background: #3a4b7e; border: 1px dashed #8f9cc6; display: flex; align-items: center; justify-content: center; text-align: center; color: #dfe4f2; font-size: 14px; padding: 16px;">Ảnh banner đầu trang<br>1920×600 (máy tính) · 768×600 (điện thoại)</div>
+    </div>
+  </section>
+
+  <section style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 8px; display: flex; flex-direction: column; gap: 20px;">
+    <h2 style="margin: 0; font-size: 28px; color: #1d2f63;">Lợi ích khi tham gia</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;">
+      <div style="background: #ffffff; border: 1px solid #e7e1d6; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px;"><b style="font-size: 16px;">Tích điểm mọi dịch vụ</b><span style="color: #5b6270;">Mua trên app, web AirportConnects hoặc dùng phòng chờ đều được cộng điểm.</span></div>
+      <div style="background: #ffffff; border: 1px solid #e7e1d6; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px;"><b style="font-size: 16px;">Đổi điểm lấy quà</b><span style="color: #5b6270;">Đổi dịch vụ sân bay hoặc quà từ đối tác ngay trong app.</span></div>
+      <div style="background: #ffffff; border: 1px solid #e7e1d6; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px;"><b style="font-size: 16px;">Lên hạng, thêm đặc quyền</b><span style="color: #5b6270;">Năm hạng thẻ, hạng càng cao ưu đãi càng nhiều.</span></div>
+      <div style="background: #ffffff; border: 1px solid #e7e1d6; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px;"><b style="font-size: 16px;">Miễn phí tham gia</b><span style="color: #5b6270;">Đăng ký bằng số điện thoại và email, kích hoạt qua link gửi về email.</span></div>
+    </div>
+  </section>
+
+  <section style="max-width: 1200px; margin: 0 auto; padding: 40px 24px 8px; display: flex; flex-direction: column; gap: 20px;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;">
+      <h2 style="margin: 0; font-size: 28px; color: #1d2f63;">Các hạng thẻ</h2>
+      <button onClick="{{goCriteria}}" style="border: 0; background: transparent; color: #2b4290; font-weight: 600; cursor: pointer; padding: 10px 0;">Xem tiêu chí xét hạng</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px;">
+      <sc-for list="{{tiers}}" as="t" hint-placeholder-count="5">
+        <div style="background: #ffffff; border: 1px solid #e7e1d6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;">
+          <div style="{{t.cardStyle}}">
+            <span style="font-size: 11px; letter-spacing: 0.14em; opacity: 0.85;">AIRPORT CLUB</span>
+            <b style="font-size: 18px;">{{t.n}}</b>
+          </div>
+          <div style="padding: 12px 14px; font-size: 13.5px; color: #5b6270;">{{t.need}}</div>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; font-size: 12.5px; color: #6b7280;">Ảnh thẻ theo hạng: 1012×638 PNG. Tên hạng và ngưỡng điểm là dữ liệu mẫu theo đề án, chờ Phòng Loyalty chốt.</p>
+  </section>
+
+  <section style="max-width: 1200px; margin: 0 auto; padding: 40px 24px 8px; display: flex; flex-direction: column; gap: 20px;">
+    <h2 style="margin: 0; font-size: 28px; color: #1d2f63;">Khám phá chương trình</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+      <sc-for list="{{landingCards}}" as="c" hint-placeholder-count="3">
+        <button onClick="{{c.go}}" style="border: 1px solid #e7e1d6; background: #ffffff; border-radius: 14px; padding: 0; overflow: hidden; text-align: left; cursor: pointer; display: flex; flex-direction: column; color: #1d2433;">
+          <div style="height: 170px; background: #e9e4da; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 13px;">Ảnh thẻ bài 1200×800</div>
+          <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 4px;"><b style="font-size: 17px; color: #1d2f63;">{{c.t}}</b><span style="color: #5b6270; font-size: 14px;">{{c.d}}</span></div>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="max-width: 1200px; margin: 40px auto 0; padding: 0 24px;">
+    <div style="background: #ffffff; border: 1px solid #e7e1d6; border-radius: 16px; padding: 28px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+      <div style="display: flex; flex-direction: column; gap: 4px;"><b style="font-size: 20px; color: #1d2f63;">Tham gia Airport Club ngay hôm nay</b><span style="color: #5b6270;">Nhận điểm chào mừng khi kích hoạt tài khoản.</span></div>
+      <button onClick="{{goRegister}}" style="border: 0; background: #b08a3e; color: #ffffff; border-radius: 999px; padding: 13px 26px; font-weight: 600; cursor: pointer;">Đăng ký ngay</button>
+    </div>
+  </section>
+</sc-if>
+
+<!-- ============ TRANG TỔNG QUAN NHÓM (Layout 2) ============ -->
+<sc-if value="{{is.groupLanding}}" hint-placeholder-val="{{false}}">
+  <section style="background: #1d2f63; color: #ffffff;">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; gap: 8px;">
+      <span style="color: #e3c88f; font-size: 13px; letter-spacing: 0.14em; font-weight: 600;">AIRPORT CLUB</span>
+      <h1 style="margin: 0; font-size: 38px;">{{cur.label}}</h1>
+      <p style="margin: 0; color: #dfe4f2; max-width: 60ch;">{{cur.intro}}</p>
+    </div>
+  </section>
+  <section style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 8px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+      <sc-for list="{{cur.items}}" as="it" hint-placeholder-count="3">
+        <button onClick="{{it.go}}" style="border: 1px solid #e7e1d6; background: #ffffff; border-radius: 14px; padding: 0; overflow: hidden; text-align: left; cursor: pointer; display: flex; flex-direction: column; color: #1d2433;">
+          <div style="height: 160px; background: #e9e4da; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 13px;">Ảnh thẻ bài 1200×800</div>
+          <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 4px;"><b style="font-size: 17px; color: #1d2f63;">{{it.t}}</b><span style="color: #5b6270; font-size: 14px;">{{it.d}}</span></div>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+</sc-if>
+
+<!-- ============ TRANG NỘI DUNG (Layout 2: bài viết) ============ -->
+<sc-if value="{{is.article}}" hint-placeholder-val="{{false}}">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 20px 24px 0; font-size: 13.5px; color: #6b7280; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+    <button onClick="{{goHome}}" style="border: 0; background: transparent; color: #2b4290; cursor: pointer; padding: 6px 0;">Airport Club</button><span>/</span>
+    <button onClick="{{cur.goLanding}}" style="border: 0; background: transparent; color: #2b4290; cursor: pointer; padding: 6px 0;">{{cur.label}}</button><span>/</span>
+    <span style="color: #1d2433;">{{pageTitle}}</span>
+  </div>
+  <div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px 8px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start;">
+    <aside aria-label="Mục trong nhóm" style="flex: 1 1 220px; max-width: 280px; background: #ffffff; border: 1px solid #e7e1d6; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 2px;">
+      <span style="font-size: 12px; letter-spacing: 0.1em; color: #6b7280; padding: 6px 10px; font-weight: 600;">{{cur.labelUpper}}</span>
+      <sc-for list="{{cur.items}}" as="it" hint-placeholder-count="3">
+        <button onClick="{{it.go}}" style="{{it.sideStyle}}">{{it.t}}</button>
+      </sc-for>
+    </aside>
+    <article style="flex: 999 1 560px; min-width: 0; background: #ffffff; border: 1px solid #e7e1d6; border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px;">
+      <h1 style="margin: 0; font-size: 32px; line-height: 1.2; color: #1d2f63;">{{pageTitle}}</h1>
+
+      <!-- Tiêu chí xét hạng -->
+      <sc-if value="{{is.criteria}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <p style="margin: 0;">Hạng thẻ xét theo <b>điểm xét hạng</b> tích lũy trong 12 tháng gần nhất. Đủ ngưỡng thì hệ thống tự nâng hạng; cuối kỳ xét lại để duy trì hoặc xuống hạng.</p>
+          <div style="overflow-x: auto; border: 1px solid #e7e1d6; border-radius: 10px;">
+            <table style="border-collapse: collapse; width: 100%; font-size: 14px;">
+              <thead><tr style="background: #faf8f4;"><th style="text-align: left; padding: 10px 14px;">Hạng thẻ</th><th style="text-align: left; padding: 10px 14px;">Điểm xét hạng cần đạt</th><th style="text-align: left; padding: 10px 14px;">Thời hạn hạng</th></tr></thead>
+              <tbody>
+                <sc-for list="{{tiers}}" as="t" hint-placeholder-count="5">
+                  <tr style="border-top: 1px solid #e7e1d6;"><td style="padding: 10px 14px; font-weight: 600;">{{t.n}}</td><td style="padding: 10px 14px;">{{t.need}}</td><td style="padding: 10px 14px;">12 tháng</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #6b7280;">Ngưỡng điểm và quy tắc duy trì là dữ liệu mẫu, Phòng Loyalty chốt trong URD.</p>
+        </div>
+      </sc-if>
+
+      <!-- Quyền lợi hạng thẻ -->
+      <sc-if value="{{is.benefits}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <p style="margin: 0;">Bấm vào từng hạng để xem quyền lợi.</p>
+          <sc-for list="{{tiers}}" as="t" hint-placeholder-count="5">
+            <div style="border: 1px solid #e7e1d6; border-radius: 12px; overflow: hidden;">
+              <button onClick="{{t.toggle}}" aria-expanded="{{t.open}}" style="width: 100%; border: 0; background: #faf8f4; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; font-size: 15px; color: #1d2433;">
+                <span style="{{t.dotStyle}}"></span><b style="flex: 1;">{{t.n}}</b><span style="color: #6b7280; font-size: 13px;">{{t.need}}</span>
+                <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="{{t.chevStyle}}"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>
+              </button>
+              <sc-if value="{{t.open}}" hint-placeholder-val="{{false}}">
+                <ul style="margin: 0; padding: 12px 16px 16px 36px; display: flex; flex-direction: column; gap: 6px;">
+                  <sc-for list="{{t.ben}}" as="b" hint-placeholder-count="3"><li>{{b}}</li></sc-for>
+                </ul>
+              </sc-if>
+            </div>
+          </sc-for>
+          <h2 style="margin: 12px 0 0; font-size: 20px; color: #1d2f63;">Bảng so sánh</h2>
+          <div style="overflow-x: auto; border: 1px solid #e7e1d6; border-radius: 10px;">
+            <table style="border-collapse: collapse; width: 100%; min-width: 720px; font-size: 13.5px;">
+              <thead><tr style="background: #faf8f4;"><th style="text-align: left; padding: 10px 12px;">Quyền lợi</th><sc-for list="{{tiers}}" as="t" hint-placeholder-count="5"><th style="text-align: center; padding: 10px 12px;">{{t.n}}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{compare}}" as="r" hint-placeholder-count="6">
+                  <tr style="border-top: 1px solid #e7e1d6;"><td style="padding: 10px 12px;">{{r.label}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="5"><td style="text-align: center; padding: 10px 12px;">{{c}}</td></sc-for></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #6b7280;">Quyền lợi là dữ liệu mẫu theo đề án Loyalty, chờ Phòng Loyalty chốt.</p>
+        </div>
+      </sc-if>
+
+      <!-- Các loại điểm + danh sách phòng chờ -->
+      <sc-if value="{{is.points}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+            <div style="border: 1px solid #e7e1d6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px;"><b style="font-size: 17px; color: #1d2f63;">Điểm thưởng</b><span>Dùng để đổi quà và dịch vụ. Có hạn sử dụng 12 tháng kể từ ngày được cộng.</span></div>
+            <div style="border: 1px solid #e7e1d6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px;"><b style="font-size: 17px; color: #1d2f63;">Điểm xét hạng</b><span>Dùng để lên hạng, không đổi được quà. Tính theo dịch vụ đã dùng và nguồn khách.</span></div>
+          </div>
+          <h2 style="margin: 4px 0 0; font-size: 20px; color: #1d2f63;">Cách tính điểm</h2>
+          <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;">
+            <li>Điểm thưởng: theo giá trị đơn hàng và hạng thẻ (ví dụ mẫu: đơn 1.000.000đ được 500 điểm ở hạng Sky Access).</li>
+            <li>Điểm xét hạng: theo loại dịch vụ (ví dụ mẫu: phòng chờ 100, Fast Track 50, SH Elite 150 điểm).</li>
+            <li>Vào phòng chờ: điểm xét hạng nhân hệ số theo nguồn khách: khách mua từ AirportConnects ×1; khách hiệp hội ×0,9; khách hãng hàng không ×0,8.</li>
+          </ul>
+          <h2 style="margin: 4px 0 0; font-size: 20px; color: #1d2f63;">Danh sách phòng chờ tích điểm</h2>
+          <div style="overflow-x: auto; border: 1px solid #e7e1d6; border-radius: 10px;">
+            <table style="border-collapse: collapse; width: 100%; font-size: 14px;">
+              <thead><tr style="background: #faf8f4;"><th style="text-align: left; padding: 10px 14px;">Sân bay</th><th style="text-align: left; padding: 10px 14px;">Phòng chờ</th><th style="text-align: left; padding: 10px 14px;">Nhà ga</th></tr></thead>
+              <tbody>
+                <tr style="border-top: 1px solid #e7e1d6;"><td style="padding: 10px 14px;">[Sân bay]</td><td style="padding: 10px 14px;">[Tên phòng chờ]</td><td style="padding: 10px 14px;">[Nhà ga]</td></tr>
+                <tr style="border-top: 1px solid #e7e1d6;"><td style="padding: 10px 14px;">[Sân bay]</td><td style="padding: 10px 14px;">[Tên phòng chờ]</td><td style="padding: 10px 14px;">[Nhà ga]</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #6b7280;">Danh sách phòng chờ và công thức tính điểm do Phòng Loyalty cung cấp.</p>
+        </div>
+      </sc-if>
+
+      <!-- Tích điểm trên AirportConnects -->
+      <sc-if value="{{is.earnAC}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="height: 220px; border-radius: 12px; background: #e9e4da; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 13px;">Ảnh bài viết 1200×630</div>
+          <h2 style="margin: 0; font-size: 20px; color: #1d2f63;">Mua trên app, web</h2>
+          <p style="margin: 0;">Đăng nhập tài khoản hội viên khi mua. Khi đơn hoàn tất, điểm được cộng tự động vào tài khoản.</p>
+          <h2 style="margin: 0; font-size: 20px; color: #1d2f63;">Dùng phòng chờ</h2>
+          <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;">
+            <li>Đưa mã QR hội viên trên app hoặc đọc số hội viên cho nhân viên quầy.</li>
+            <li>Nhân viên quét thẻ lên máy bay để xác nhận đúng tên hội viên.</li>
+            <li>Điểm được cộng, bạn nhận thông báo trên app.</li>
+          </ol>
+          <p style="margin: 0; font-size: 13px; color: #6b7280;">[Nội dung chi tiết do Phòng Loyalty cung cấp]</p>
+        </div>
+      </sc-if>
+
+      <!-- Tích điểm trên đối tác -->
+      <sc-if value="{{is.earnPartner}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <p style="margin: 0;">Mỗi đối tác một bài. Bấm vào đối tác để xem cách tích điểm.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+            <sc-for list="{{earnPartners}}" as="p" hint-placeholder-count="4">
+              <button onClick="{{p.open}}" style="border: 1px solid #e7e1d6; background: #ffffff; border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 8px; color: #1d2433;">
+                <div style="height: 64px; width: 128px; border-radius: 8px; background: #f2eee6; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 12px;">Logo 400×200</div>
+                <b>{{p.n}}</b><span style="color: #6b7280; font-size: 13px;">{{p.cat}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- Yêu cầu cộng điểm -->
+      <sc-if value="{{is.claim}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <p style="margin: 0;">Nếu một giao dịch chưa được cộng điểm, bạn gửi yêu cầu bổ sung điểm trên app kèm bằng chứng (vé, hóa đơn).</p>
+          <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;">
+            <li>Mở app, vào Tài khoản › Yêu cầu cộng điểm.</li>
+            <li>Chọn dịch vụ, ngày sử dụng, tải ảnh vé hoặc hóa đơn.</li>
+            <li>Hệ thống tự đối chiếu; trường hợp chưa khớp, CSKH duyệt và báo kết quả.</li>
+          </ol>
+          <div style="background: #eef2fb; border-radius: 10px; padding: 12px 14px; font-size: 14px;">Thời hạn gửi yêu cầu: [số ngày] kể từ ngày sử dụng dịch vụ. Giấy tờ chấp nhận: [danh sách].</div>
+          <a href="#" style="align-self: flex-start; background: #1d2f63; color: #ffffff; text-decoration: none; border-radius: 999px; padding: 12px 22px; font-weight: 600;">Gửi yêu cầu (đăng nhập)</a>
+        </div>
+      </sc-if>
+
+      <!-- Quy định chung sử dụng điểm -->
+      <sc-if value="{{is.rules}}" hint-placeholder-val="{{false}}">
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+          <li>Hội viên từ hạng [hạng] trở lên được đổi điểm.</li>
+          <li>Khi đổi, điểm được tạm giữ; quà phát thành công mới trừ hẳn, lỗi thì hoàn điểm.</li>
+          <li>Điểm sắp hết hạn được trừ trước.</li>
+          <li>Hủy quà chưa dùng: [quy định hoàn điểm].</li>
+        </ul>
+      </sc-if>
+
+      <!-- Sử dụng điểm trên AirportConnects -->
+      <sc-if value="{{is.burnAC}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <p style="margin: 0;">Đổi điểm lấy lượt phòng chờ, Fast Track, mã giảm giá ngay trong app hoặc web.</p>
+          <h2 style="margin: 0; font-size: 20px; color: #1d2f63;">Hướng dẫn sử dụng</h2>
+          <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;">
+            <li>Vào mục Đổi quà, chọn dịch vụ.</li>
+            <li>Xác nhận số điểm; mã dịch vụ hiện trong mục Mã của tôi.</li>
+            <li>Đưa mã tại quầy như mã dịch vụ thông thường.</li>
+          </ol>
+          <div style="height: 200px; border-radius: 12px; background: #e9e4da; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 13px;">Ảnh minh họa các bước 1200×630</div>
+        </div>
+      </sc-if>
+
+      <!-- Sử dụng điểm trên đối tác -->
+      <sc-if value="{{is.burnPartner}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <p style="margin: 0;">Đổi điểm lấy quà từ đối tác. Mỗi đối tác một bài, kèm hướng dẫn sử dụng.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+            <sc-for list="{{burnPartners}}" as="p" hint-placeholder-count="2">
+              <button onClick="{{p.open}}" style="border: 1px solid #e7e1d6; background: #ffffff; border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 8px; color: #1d2433;">
+                <div style="height: 64px; width: 128px; border-radius: 8px; background: #f2eee6; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 12px;">Logo 400×200</div>
+                <b>{{p.n}}</b><span style="color: #6b7280; font-size: 13px;">{{p.cat}}</span>
+              </button>
+            </sc-for>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #6b7280;">Đối tác và cách đổi quà chốt trước 15/12/2026.</p>
+        </div>
+      </sc-if>
+
+      <!-- Bài đối tác -->
+      <sc-if value="{{is.partner}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="height: 220px; border-radius: 12px; background: #e9e4da; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 13px;">Ảnh bài viết đối tác 1200×630</div>
+          <p style="margin: 0;">[Giới thiệu đối tác, cách tích hoặc đổi điểm, điều kiện áp dụng, hướng dẫn sử dụng]</p>
+          <button onClick="{{backPartner}}" style="align-self: flex-start; border: 1px solid #1d2f63; background: #ffffff; color: #1d2f63; border-radius: 999px; padding: 10px 20px; font-weight: 600; cursor: pointer;">Quay lại danh sách đối tác</button>
+        </div>
+      </sc-if>
+
+      <!-- Điều kiện & điều khoản -->
+      <sc-if value="{{is.terms}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <p style="margin: 0;">[Văn bản điều kiện và điều khoản chương trình do Phòng Loyalty và Pháp chế cung cấp]</p>
+          <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: #5b6270;">
+            <li>Điều kiện tham gia</li><li>Tích lũy và sử dụng điểm</li><li>Hạng thẻ</li><li>Hết hạn điểm</li><li>Xử lý dữ liệu cá nhân</li><li>Thay đổi và chấm dứt chương trình</li>
+          </ol>
+        </div>
+      </sc-if>
+
+      <!-- In thẻ cứng -->
+      <sc-if value="{{is.card}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;">
+          <div style="flex: 0 0 300px; height: 189px; border-radius: 14px; background: #1d2f63; color: #ffffff; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
+            <span style="font-size: 12px; letter-spacing: 0.16em; color: #e3c88f;">AIRPORT CLUB</span>
+            <div style="display: flex; flex-direction: column;"><b style="font-size: 17px;">NGUYEN VAN A</b><span style="font-size: 13px; letter-spacing: 0.08em;">61 1234 4567</span></div>
+          </div>
+          <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px;">
+            <p style="margin: 0;">Thẻ cứng là thẻ nhựa in tên và số hội viên, dùng thay mã QR trên app.</p>
+            <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;"><li>Đối tượng được cấp: [hạng thẻ]</li><li>Phí in: [phí]</li><li>Cách đăng ký: [liên hệ hoặc form]</li><li>Thời gian nhận thẻ: [số ngày]</li></ul>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- Câu hỏi thường gặp -->
+      <sc-if value="{{is.faq}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+          <sc-for list="{{faq}}" as="grp" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <h2 style="margin: 0; font-size: 18px; color: #1d2f63;">{{grp.g}}</h2>
+              <sc-for list="{{grp.qs}}" as="q" hint-placeholder-count="2">
+                <div style="border: 1px solid #e7e1d6; border-radius: 10px; overflow: hidden;">
+                  <button onClick="{{q.toggle}}" aria-expanded="{{q.open}}" style="width: 100%; border: 0; background: #ffffff; padding: 12px 14px; display: flex; gap: 10px; align-items: center; cursor: pointer; text-align: left; font-size: 15px; color: #1d2433;">
+                    <b style="flex: 1; font-weight: 600;">{{q.q}}</b>
+                    <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="{{q.chevStyle}}"><path d="M2.5 4.5 6 8l3.5-3.5"></path></svg>
+                  </button>
+                  <sc-if value="{{q.open}}" hint-placeholder-val="{{false}}"><div style="padding: 0 14px 14px; color: #3d4452;">{{q.a}}</div></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- Liên hệ -->
+      <sc-if value="{{is.contact}}" hint-placeholder-val="{{false}}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+          <div style="border: 1px solid #e7e1d6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px;"><span style="color: #6b7280; font-size: 13px;">Hotline hội viên</span><b style="font-size: 18px;">[Số hotline]</b></div>
+          <div style="border: 1px solid #e7e1d6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px;"><span style="color: #6b7280; font-size: 13px;">Email hỗ trợ</span><b style="font-size: 18px;">[Email]</b></div>
+          <div style="border: 1px solid #e7e1d6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px;"><span style="color: #6b7280; font-size: 13px;">Giờ hỗ trợ</span><b style="font-size: 18px;">[Giờ làm việc]</b></div>
+        </div>
+      </sc-if>
+    </article>
+  </div>
+</sc-if>
+
+<!-- ============ ĐĂNG KÝ (điểm đến của nút CTA) ============ -->
+<sc-if value="{{is.register}}" hint-placeholder-val="{{false}}">
+  <section style="max-width: 560px; margin: 40px auto 0; padding: 0 24px;">
+    <div style="background: #ffffff; border: 1px solid #e7e1d6; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px;">
+      <h1 style="margin: 0; font-size: 28px; color: #1d2f63;">Đăng ký hội viên</h1>
+      <p style="margin: 0; color: #5b6270; font-size: 14px;">Nút "Đăng ký ngay" dẫn sang trang đăng ký hội viên trên web AirportConnects. Màn này minh họa trang đích.</p>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 600;">Họ và tên<input type="text" placeholder="Như trên hộ chiếu" style="border: 1px solid #d5d0c6; border-radius: 10px; padding: 11px 12px; font: inherit; font-weight: 400;"></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 600;">Số điện thoại<div style="display: flex; gap: 8px;"><select aria-label="Mã quốc gia" style="border: 1px solid #d5d0c6; border-radius: 10px; padding: 11px 8px; font: inherit; font-weight: 400;"><option>+84</option><option>+65</option><option>+82</option><option>+1</option></select><input type="tel" placeholder="Số điện thoại" style="flex: 1; min-width: 0; border: 1px solid #d5d0c6; border-radius: 10px; padding: 11px 12px; font: inherit; font-weight: 400;"></div></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 600;">Email<input type="email" placeholder="Nhận link kích hoạt tài khoản" style="border: 1px solid #d5d0c6; border-radius: 10px; padding: 11px 12px; font: inherit; font-weight: 400;"></label>
+      <button style="border: 0; background: #b08a3e; color: #ffffff; border-radius: 999px; padding: 13px; font-weight: 600; font-size: 15px; cursor: pointer;">Tạo tài khoản</button>
+      <span style="font-size: 13px; color: #6b7280;">Hệ thống gửi link kích hoạt về email, không dùng mã OTP qua SMS.</span>
+    </div>
+  </section>
+</sc-if>
+
+</main>
+
+<footer style="margin-top: 56px; background: #16234d; color: #c9d0e3;">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 32px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; font-size: 14px;">
+    <div style="display: flex; flex-direction: column; gap: 4px;"><b style="color: #ffffff; letter-spacing: 0.04em;">AIRPORT CLUB</b><span>Chương trình hội viên của AirportConnects</span></div>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <b style="color: #ffffff;">{{g.label}}</b>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+          <button onClick="{{it.go}}" style="border: 0; background: transparent; color: #c9d0e3; text-align: left; padding: 4px 0; cursor: pointer; font-size: 14px;">{{it.t}}</button>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { page: 'home', menu: false, tier: 'access', faq: 'g0q0', lang: 'vi', partner: null };
+  }
+  renderVals() {
+    const s = this.state;
+    const page = s.page;
+    const go = (k) => () => this.setState({ page: k, menu: false });
+    const GROUPS = [
+      { k: 'intro', label: 'Giới thiệu', landing: 'home', intro: '', items: [
+        { k: 'home', t: 'Giới thiệu chung', d: 'Airport Club là gì, lợi ích và các hạng thẻ.' },
+        { k: 'criteria', t: 'Tiêu chí xét hạng', d: 'Điều kiện nâng hạng, duy trì, thời hạn hạng thẻ.' },
+        { k: 'benefits', t: 'Quyền lợi hạng thẻ', d: 'Quyền lợi từng hạng và bảng so sánh.' } ] },
+      { k: 'earn', label: 'Tích lũy điểm', landing: 'g_earn', intro: 'Các loại điểm, cách tích điểm trên AirportConnects và đối tác, yêu cầu cộng điểm.', items: [
+        { k: 'points', t: 'Các loại điểm', d: 'Điểm thưởng, điểm xét hạng, cách tính, danh sách phòng chờ.' },
+        { k: 'earnAC', t: 'Trên AirportConnects', d: 'Tích điểm khi mua trên app, web và khi dùng phòng chờ.' },
+        { k: 'earnPartner', t: 'Trên đối tác khác', d: 'Mỗi đối tác một bài hướng dẫn.' },
+        { k: 'claim', t: 'Yêu cầu cộng điểm', d: 'Bổ sung điểm cho giao dịch chưa được cộng.' } ] },
+      { k: 'burn', label: 'Sử dụng điểm', landing: 'g_burn', intro: 'Quy định đổi điểm, đổi dịch vụ AirportConnects và quà từ đối tác.', items: [
+        { k: 'rules', t: 'Quy định chung', d: 'Hạng được đổi, quy tắc tạm giữ và hoàn điểm.' },
+        { k: 'burnAC', t: 'Trên AirportConnects', d: 'Đổi lượt phòng chờ, Fast Track, mã giảm giá.' },
+        { k: 'burnPartner', t: 'Trên đối tác khác', d: 'Đổi quà từ đối tác, kèm hướng dẫn sử dụng.' } ] },
+      { k: 'help', label: 'Thông tin & hỗ trợ', landing: 'g_help', intro: 'Điều khoản chương trình, thẻ cứng, câu hỏi thường gặp và liên hệ.', items: [
+        { k: 'terms', t: 'Điều kiện & điều khoản', d: 'Văn bản điều khoản chương trình.' },
+        { k: 'card', t: 'In thẻ cứng', d: 'Thông tin thẻ cứng và cách đăng ký in.' },
+        { k: 'faq', t: 'Câu hỏi thường gặp', d: 'Chia theo nhóm: đăng ký, điểm, hạng, đổi quà.' },
+        { k: 'contact', t: 'Liên hệ', d: 'Hotline, email hỗ trợ hội viên.' } ] }
+    ];
+    const curG = GROUPS.find(g => g.landing === page || g.items.some(i => i.k === page)) || (page === 'partner' ? GROUPS.find(g => g.k === (s.partnerGroup || 'earn')) : null) || GROUPS[0];
+    const groups = GROUPS.map(g => {
+      const active = g.k === curG.k && page !== 'register';
+      return {
+        ...g,
+        expanded: s.menu ? 'true' : 'false',
+        toggle: () => this.setState({ menu: !s.menu }),
+        goLanding: go(g.landing),
+        navStyle: 'border: 0; background: ' + (active ? 'rgba(255,255,255,0.12)' : 'transparent') + '; color: #ffffff; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: ' + (active ? '600' : '500') + '; display: inline-flex; align-items: center; min-height: 44px;',
+        items: g.items.map(i => ({
+          ...i, go: go(i.k),
+          menuStyle: 'border: 0; background: transparent; text-align: left; padding: 7px 0; cursor: pointer; font-size: 14.5px; color: ' + (i.k === page ? '#b08a3e' : '#3d4452') + '; font-weight: ' + (i.k === page ? '600' : '400') + ';',
+          sideStyle: 'border: 0; text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14.5px; background: ' + (i.k === page ? '#f6eedf' : 'transparent') + '; color: #1d2433; font-weight: ' + (i.k === page ? '600' : '400') + ';'
+        }))
+      };
+    });
+    const cur = groups.find(g => g.k === curG.k);
+    cur.labelUpper = cur.label.toUpperCase();
+
+    const TIERS = [
+      { k: 'sky', n: 'Sky', min: 'Khi đăng ký', c: '#6b7280', ben: ['Tích điểm thưởng (mở khi có giao dịch đầu tiên)', 'Nhận tin ưu đãi'] },
+      { k: 'access', n: 'Sky Access', min: 'Có giao dịch đầu tiên', c: '#2b5bb5', ben: ['Giảm 50.000đ đơn mua trên web/app (2 lần/năm)', 'Đổi điểm thưởng lấy quà'] },
+      { k: 'plus', n: 'Sky Plus', min: '1.000 điểm xét hạng', c: '#1f7a6e', ben: ['Giảm giá đơn web/app (10 lần/năm)', 'Tặng 1.000 điểm sinh nhật', 'Tặng 2 lượt thêm giờ phòng chờ', 'Giảm 50% cho người đi cùng (2 lần)'] },
+      { k: 'stellar', n: 'Sky Stellar', min: '2.000 điểm xét hạng', c: '#8b5a1b', ben: ['Giảm giá đơn web/app (20 lần/năm)', 'Tặng 2.000 điểm sinh nhật', 'Nâng cấp Premium lên Elite 1 lần', 'Miễn phí gia hạn dịch vụ'] },
+      { k: 'infinity', n: 'Sky Infinity', min: '3.000 điểm xét hạng', c: '#3b2a5e', ben: ['Giảm giá đơn web/app (30 lần/năm)', 'Tặng 3.000 điểm sinh nhật', '1 lượt trải nghiệm Elite/Wellness', 'Trẻ em đi kèm không giới hạn', 'Đồ uống mời đặc biệt'] }
+    ];
+    const tiers = TIERS.map(t => {
+      const open = s.tier === t.k;
+      return {
+        ...t, need: t.min, open,
+        toggle: () => this.setState({ tier: open ? null : t.k }),
+        cardStyle: 'background: ' + t.c + '; color: #ffffff; height: 96px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;',
+        dotStyle: 'width: 12px; height: 12px; border-radius: 50%; background: ' + t.c + '; flex: none;',
+        chevStyle: 'transition: transform .15s; transform: rotate(' + (open ? '180' : '0') + 'deg);'
+      };
+    });
+    const compare = [
+      { label: 'Giảm giá đơn web/app (lần/năm)', cells: ['—', '2', '10', '20', '30'] },
+      { label: 'Điểm sinh nhật', cells: ['—', '—', '1.000', '2.000', '3.000'] },
+      { label: 'Thêm giờ phòng chờ', cells: ['—', '—', '2 lượt', '—', '—'] },
+      { label: 'Nâng cấp Premium lên Elite', cells: ['—', '—', '—', '1 lần', '—'] },
+      { label: 'Trải nghiệm Elite/Wellness', cells: ['—', '—', '—', '—', '1 lượt'] },
+      { label: 'Đổi điểm lấy quà', cells: ['—', 'Có', 'Có', 'Có', 'Có'] }
+    ];
+
+    const titles = {};
+    GROUPS.forEach(g => g.items.forEach(i => { titles[i.k] = i.t; }));
+    const openPartner = (name, grp) => () => this.setState({ page: 'partner', partner: name, partnerGroup: grp, menu: false });
+    const earnPartners = [
+      { n: '[Đối tác ngân hàng]', cat: 'Thẻ đồng thương hiệu, ngân hàng' },
+      { n: '[Đối tác hãng bay]', cat: 'Hàng không' },
+      { n: '[Đối tác nghỉ dưỡng]', cat: 'Nghỉ dưỡng, golf' },
+      { n: '[Đối tác mua sắm]', cat: 'Mua sắm, giải trí' }
+    ].map(p => ({ ...p, open: openPartner(p.n, 'earn') }));
+    const burnPartners = [
+      { n: 'UrBox', cat: 'Kho quà tặng, e-voucher' },
+      { n: 'MediaOne', cat: 'Kho quà tặng, e-voucher' }
+    ].map(p => ({ ...p, open: openPartner(p.n, 'burn') }));
+
+    const FAQ = [
+      { g: 'Đăng ký', qs: [
+        { q: 'Ai được tham gia Airport Club?', a: '[Điều kiện tham gia do Phòng Loyalty cung cấp]' },
+        { q: 'Tôi kích hoạt tài khoản thế nào?', a: 'Sau khi đăng ký, hệ thống gửi link kích hoạt về email. Bấm link để kích hoạt.' } ] },
+      { g: 'Điểm', qs: [
+        { q: 'Điểm thưởng có hết hạn không?', a: 'Có, điểm thưởng hết hạn sau 12 tháng kể từ ngày cộng (dữ liệu mẫu, chờ chốt).' },
+        { q: 'Giao dịch chưa được cộng điểm thì làm sao?', a: 'Gửi yêu cầu cộng điểm trên app kèm vé hoặc hóa đơn.' } ] },
+      { g: 'Hạng thẻ', qs: [
+        { q: 'Bao lâu thì xét hạng một lần?', a: '[Quy tắc xét hạng do Phòng Loyalty cung cấp]' } ] },
+      { g: 'Đổi quà', qs: [
+        { q: 'Hạng nào được đổi điểm?', a: '[Quy định do Phòng Loyalty cung cấp]' } ] }
+    ];
+    const faq = FAQ.map((grp, gi) => ({
+      g: grp.g,
+      qs: grp.qs.map((q, qi) => {
+        const id = 'g' + gi + 'q' + qi;
+        const open = s.faq === id;
+        return { ...q, open, toggle: () => this.setState({ faq: open ? null : id }), chevStyle: 'flex: none; transform: rotate(' + (open ? '180' : '0') + 'deg);' };
+      })
+    }));
+
+    const landingCards = GROUPS.slice(1).map(g => ({ t: g.label, d: g.intro, go: go(g.landing) }));
+    const isLanding = ['g_earn', 'g_burn', 'g_help'].indexOf(page) >= 0;
+    const isArticle = !isLanding && page !== 'home' && page !== 'register';
+    const pageTitle = page === 'partner' ? (s.partner || '') : (titles[page] || '');
+    const pill = (on) => 'border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 12.5px; font-weight: 600; min-height: 32px; background: ' + (on ? '#ffffff' : 'transparent') + '; color: ' + (on ? '#1d2f63' : '#ffffff') + ';';
+
+    return {
+      groups, cur, tiers, compare, faq, earnPartners, burnPartners, landingCards, pageTitle,
+      menuOpen: !!s.menu,
+      isEn: s.lang === 'en',
+      viStyle: pill(s.lang === 'vi'), enStyle: pill(s.lang === 'en'),
+      setVi: () => this.setState({ lang: 'vi' }), setEn: () => this.setState({ lang: 'en' }),
+      goHome: go('home'), goRegister: go('register'), goBenefits: go('benefits'), goCriteria: go('criteria'),
+      backPartner: go(s.partnerGroup === 'burn' ? 'burnPartner' : 'earnPartner'),
+      is: {
+        home: page === 'home', groupLanding: isLanding, article: isArticle, register: page === 'register',
+        criteria: page === 'criteria', benefits: page === 'benefits', points: page === 'points',
+        earnAC: page === 'earnAC', earnPartner: page === 'earnPartner', claim: page === 'claim',
+        rules: page === 'rules', burnAC: page === 'burnAC', burnPartner: page === 'burnPartner', partner: page === 'partner',
+        terms: page === 'terms', card: page === 'card', faq: page === 'faq', contact: page === 'contact'
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
